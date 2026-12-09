@@ -9,8 +9,22 @@
     <meta name="theme-color" content="#2a211a" />
     <link rel="icon" href="data:," />
     <title>我们的小屋</title>
-    <script type="module" crossorigin src="./assets/index-BgPFsgrr.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CXzC2pJq.css">
+    <script>
+      // 手机竖屏时强制按横屏排版（整屏旋转），电脑窗口拉窄不受影响
+      (function () {
+        var isTouch = (navigator.maxTouchPoints || 0) > 0 ||
+          (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+        function apply () {
+          var portrait = window.innerHeight > window.innerWidth
+          document.documentElement.classList.toggle('force-landscape', !!(isTouch && portrait))
+        }
+        apply()
+        window.addEventListener('resize', apply)
+        window.addEventListener('orientationchange', function () { setTimeout(apply, 120) })
+      })()
+    </script>
+    <script type="module" crossorigin src="./assets/index-BBWLccG-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CByXXJlm.css">
   </head>
   <body>
     <div id="app">
