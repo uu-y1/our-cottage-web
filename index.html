@@ -11,46 +11,35 @@
     <link rel="icon" href="data:," />
     <title>我们的小屋</title>
     <script>
-      // 兜底：万一浏览器用的是旧缓存（旧页面指向已下线的脚本），画布起不来时带新参数重载一次
-      (function () {
-        if (location.search.indexOf('retry=') !== -1) return
-        setTimeout(function () {
-          if (!document.querySelector('canvas')) {
-            var u = new URL(location.href)
-            u.searchParams.set('retry', String(Date.now()))
-            location.replace(u.toString())
-          }
-        }, 3000)
-      })()
-
-      // 手机竖屏时强制按横屏排版（整屏旋转），电脑窗口拉窄不受影响
+      // 画布尺寸与横屏判断都放在这里，用像素直接算，不依赖 dvh / aspect-ratio
       (function () {
         var isTouch = (navigator.maxTouchPoints || 0) > 0 ||
           (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
 
+        var forced = /[?&]rotate=1/.test(location.search)
+
         function apply () {
-          var w = window.innerWidth
-          var h = window.innerHeight
-          var rotate = isTouch && h > w
+          var w = window.innerWidth || document.documentElement.clientWidth
+          var h = window.innerHeight || document.documentElement.clientHeight
+          var rotate = forced || !!(isTouch && h > w)
           document.documentElement.classList.toggle('force-landscape', rotate)
 
           var app = document.getElementById('app')
           var gc = document.getElementById('game-container')
           if (!app || !gc) return
-          // 尺寸直接用像素写死，不依赖 dvh / aspect-ratio，老浏览器也稳
+
+          var gw
           if (rotate) {
             app.style.width = h + 'px'
             app.style.height = w + 'px'
-            var gw = Math.min(h, w * 16 / 9)
-            gc.style.width = gw + 'px'
-            gc.style.height = (gw * 9 / 16) + 'px'
+            gw = Math.min(h, w * 16 / 9)
           } else {
             app.style.width = w + 'px'
             app.style.height = h + 'px'
-            var gw2 = Math.min(w, h * 16 / 9)
-            gc.style.width = gw2 + 'px'
-            gc.style.height = (gw2 * 9 / 16) + 'px'
+            gw = Math.min(w, h * 16 / 9)
           }
+          gc.style.width = gw + 'px'
+          gc.style.height = Math.round(gw * 9 / 16) + 'px'
         }
 
         apply()
@@ -60,7 +49,7 @@
         window.addEventListener('orientationchange', function () { setTimeout(apply, 120) })
       })()
     </script>
-    <script type="module" crossorigin src="./assets/index-BBWLccG-.js"></script>
+    <script type="module" crossorigin src="./assets/index-BWNy2LHz.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CByXXJlm.css">
   </head>
   <body>
@@ -74,5 +63,18 @@
       </div>
     </div>
 
+    <script>
+      // 兜底：极端情况下（旧缓存页面指向已下线的脚本）画布起不来，就带新参数重载一次
+      (function () {
+        if (location.search.indexOf('retry=') !== -1) return
+        setTimeout(function () {
+          if (!document.querySelector('canvas')) {
+            var u = new URL(location.href)
+            u.searchParams.set('retry', String(Date.now()))
+            location.replace(u.toString())
+          }
+        }, 3000)
+      })()
+    </script>
   </body>
 </html>
